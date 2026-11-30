@@ -3,6 +3,13 @@
 Proyecto del curso **Integrador I: Sistemas-Software** (UTP).
 Controla los préstamos de libros **en sala** (máximo 3 horas), las devoluciones, las reservas y el stock de cada libro.
 
+## Sistema en línea
+
+- **Sistema publicado:** https://129-151-108-104.sslip.io. Es una máquina virtual gratuita (Always Free) de Oracle Cloud que no se apaga, con HTTPS de Caddy y Let's Encrypt. Presta de 08:00 a 20:00, hora de Lima.
+- **Informe final:** [docs/ProyectoFinal_Integrador_vEta.docx](docs/ProyectoFinal_Integrador_vEta.docx), versión del 29/11/2026 con todos los cambios aceptados.
+- **Guía de la exposición del monitoreo:** [docs/guia_monitoreo_exposicion.pdf](docs/guia_monitoreo_exposicion.pdf), paso a paso: qué página mostrar y qué significa cada número de JConsole.
+- **Prototipo navegable (Pencil):** [Prototipo_Sistema/](Prototipo_Sistema/). Descargar el repositorio y abrir `Prototipo_Sistema/index.html` con doble clic. GitHub muestra el código, no la página.
+
 ## Tecnologías
 
 | Capa | Tecnología |
@@ -56,11 +63,17 @@ database/
     ├── migracion_02_sancion_monto.sql        Monto de las multas
     ├── migracion_03_reserva_cola.sql         Estado 'en_espera' para la cola de espera de reservas
     ├── migracion_04_quitar_fk_hibernate.sql  Quita 3 llaves foráneas que creó Hibernate
-    └── migracion_05_tap_ipi.sql              Inicio de la atención (TAP) y auditoría del inventario (IPI)
+    ├── migracion_05_tap_ipi.sql              Inicio de la atención (TAP) y auditoría del inventario (IPI)
+    └── migracion_06_fecha_baja.sql            Fecha de baja (libro y usuario) y fecha de anulación (préstamo)
 
 docs/
-├── Avance_III_IntegradorV8_corregido.docx  Informe del Avance III
+├── ProyectoFinal_Integrador_vEta.docx      Informe final (29/11/2026); las versiones anteriores
+│                                           (vAlpha a vZeta) guardan las marcas de cada revisión
+├── guia_monitoreo_exposicion.pdf           Guía de la exposición del monitoreo (Anexo G)
+├── DESPLIEGUE.md, MONITOREO.md, LIBRERIAS.md
 └── capturas/                               Capturas de pantalla para los anexos del informe
+
+Prototipo_Sistema/  Prototipo navegable exportado de Pencil (abrir index.html)
 
 BITACORA.md   Todo lo que se cambió, por qué, y los marcadores para buscar cada parte en el código
 ```
@@ -88,7 +101,7 @@ El backend valida el rol en cada endpoint con Spring Security (`@RolesAllowed`):
 ## Cómo levantar el proyecto
 
 1. **Credenciales**: copiar `backend/.env.example` como `backend/.env` y completar la URL, el usuario y la contraseña de Neon. El `.env` no se sube a GitHub.
-2. **Base de datos**: si es una base nueva, ejecutar en el SQL Editor de Neon `database/schema_postgresql.sql` y después `database/datos_demo.sql` (libros y movimientos de ejemplo para la demo). Si ya existía, ejecutar las migraciones que falten, que están en `database/migraciones/` (`migracion_01_prestamo.sql`, `migracion_02_sancion_monto.sql`, `migracion_03_reserva_cola.sql`, `migracion_04_quitar_fk_hibernate.sql`, `migracion_05_tap_ipi.sql`) y `datos_demo.sql`. Todos se pueden ejecutar más de una vez. **La 05 tiene que estar antes de arrancar el backend** (con `ddl-auto=validate` no arranca si falta).
+2. **Base de datos**: si es una base nueva, ejecutar en el SQL Editor de Neon `database/schema_postgresql.sql` y después `database/datos_demo.sql` (libros y movimientos de ejemplo para la demo). Si ya existía, ejecutar las migraciones que falten, que están en `database/migraciones/` (`migracion_01_prestamo.sql`, `migracion_02_sancion_monto.sql`, `migracion_03_reserva_cola.sql`, `migracion_04_quitar_fk_hibernate.sql`, `migracion_05_tap_ipi.sql`, `migracion_06_fecha_baja.sql`) y `datos_demo.sql`. Todos se pueden ejecutar más de una vez. **La 05 y la 06 tienen que estar antes de arrancar el backend** (con `ddl-auto=validate` no arranca si falta).
    **Horario de atención:** el backend no registra préstamos fuera de 08:00–20:00 y la hora límite nunca pasa de las 20:00 (`app.horario.apertura` y `app.horario.cierre` en `application.properties`). Para probar de noche, sin tocar el archivo, definir la variable antes de levantar el backend: `$env:APP_HORARIO_CIERRE="23:59"` (PowerShell). En el repositorio el cierre se queda en `20:00`.
    **Hora:** el backend siempre usa la hora de Lima (`America/Lima`, se fija al arrancar en `BibliotecaApplication`), aunque la PC o el servidor estén en otra zona. El servidor de Neon está en hora GMT, por eso la hora la manda Java y no la BD.
 3. **Backend** (desde la carpeta `backend/`, porque ahí busca el `.env`):
@@ -136,7 +149,16 @@ java -jar target/biblioteca-alejandria.jar
 
 ## Despliegue en la nube
 
-El repositorio trae un `Dockerfile` que arma ese `.jar` único. Los pasos para publicarlo en Render, con las credenciales de Neon en variables de entorno, están en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md). Antes hay que ejecutar en Neon todas las migraciones (hoy falta la 05).
+El sistema está publicado en **Oracle Cloud Infrastructure**, en https://129-151-108-104.sslip.io.
+- **Máquina:** VM.Standard.A1.Flex con Ubuntu 24.04, del plan Always Free.
+- **Servicio:** el `.jar` corre como servicio de systemd y solo escucha dentro del servidor.
+- **HTTPS:** Caddy recibe las conexiones con un certificado de Let's Encrypt.
+- **Protección:** el firewall solo abre los puertos 22, 80 y 443, y fail2ban bloquea los intentos de entrar por SSH.
+- **Credenciales:** las de Neon van en variables de entorno del servidor, nunca en el repositorio.
+
+Para actualizarlo, se copia el `.jar` nuevo a `/opt/biblioteca/` y se reinicia el servicio (`sudo systemctl restart biblioteca`).
+
+El repositorio también trae un `Dockerfile` que arma el mismo `.jar` único. [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) explica cómo publicarlo en Render, opción que se descartó.
 
 ## Pruebas
 
@@ -145,9 +167,9 @@ cd backend
 ./mvnw test
 ```
 
-306 pruebas del backend: el reloj del sistema en el dashboard, el monitoreo y las sanciones, login con contraseña correcta e incorrecta y bloqueo, rangos de los datos con sus bordes (año, días de suspensión y monto de la multa), búsqueda por autor con un solo texto (D14), hora límite que cruza la medianoche (D20), cancelar y reservar en ventanilla (B1 y B2), restablecer contraseña (B7), % de peticiones en 2 s (RNF03), dos préstamos a la vez del último ejemplar (concurrencia, RNF05), rutas de Angular y CORS configurable (despliegue), indicadores TAP e IPI (fórmulas, auditoría del inventario y consultas contra la BD), edición de reservas (RF15), sesiones con la caché de Guava, edición y baja lógica de usuarios (RF12 y RF13: DNI y correo únicos, no se da de baja con un libro en sala, se cancelan sus reservas, se cierra su sesión, reactivar, también contra la BD), incidencias y sanciones (RF06: las 3 sanciones, qué incidencia corresponde a cada préstamo, pago, cancelación y fin de la suspensión, también contra la BD), zona horaria (hora de Lima), regla de contraseña (también en bytes), validación de datos con anotaciones (Bean Validation), seguridad de los endpoints (401, 403 y CORS con Spring Security), perfil único, bloqueo por intentos fallidos, sesión de 15 minutos, cálculo de la hora límite (3 horas), horario de atención (08:00–20:00), ampliación (1 hora, sin reservas, sin pasar del cierre), devolución (dañado → mantenimiento), anulación, baja de libros, búsqueda del catálogo (con los autores en la misma consulta), cola de espera de reservas, eliminación física de reservas, historial con filtros, los 8 reportes, registro de encargados, indicadores del dashboard, monto de las multas, manejo de errores y consultas contra la BD real (con la hora de Lima). Las pruebas que usan la BD se deshacen al terminar: no dejan datos guardados.
+342 pruebas del backend (28/11/2026, todas pasan contra Neon): el reloj del sistema en el dashboard, el monitoreo y las sanciones, login con contraseña correcta e incorrecta y bloqueo, rangos de los datos con sus bordes (año, días de suspensión y monto de la multa), búsqueda por autor con un solo texto (D14), hora límite que cruza la medianoche (D20), cancelar y reservar en ventanilla (B1 y B2), restablecer contraseña (B7), % de peticiones en 2 s (RNF03), dos préstamos a la vez del último ejemplar (concurrencia, RNF05), rutas de Angular y CORS configurable (despliegue), indicadores TAP e IPI (fórmulas, auditoría del inventario y consultas contra la BD), edición de reservas (RF15), sesiones con la caché de Guava, edición y baja lógica de usuarios (RF12 y RF13: DNI y correo únicos, no se da de baja con un libro en sala, se cancelan sus reservas, se cierra su sesión, reactivar, también contra la BD), incidencias y sanciones (RF06: las 3 sanciones, qué incidencia corresponde a cada préstamo, pago, cancelación y fin de la suspensión, también contra la BD), zona horaria (hora de Lima), regla de contraseña (también en bytes), validación de datos con anotaciones (Bean Validation), seguridad de los endpoints (401, 403 y CORS con Spring Security), perfil único, bloqueo por intentos fallidos, sesión de 15 minutos, cálculo de la hora límite (3 horas), horario de atención (08:00–20:00), ampliación (1 hora, sin reservas, sin pasar del cierre), devolución (dañado → mantenimiento), anulación, baja de libros, búsqueda del catálogo (con los autores en la misma consulta), cola de espera de reservas, eliminación física de reservas, historial con filtros, los 8 reportes, registro de encargados, indicadores del dashboard, monto de las multas, manejo de errores y consultas contra la BD real (con la hora de Lima). Las pruebas que usan la BD se deshacen al terminar: no dejan datos guardados.
 
-Frontend (alertas de 15 minutos, estado y búsqueda del catálogo, regla de contraseña, "Cargando..." en la pestaña Libros, incidencias que corresponden a cada préstamo, pestaña Usuarios con su filtro, edición y baja, sesión con el reloj del navegador, formato de fechas, franjas de recojo, cambiar fecha de una reserva, tiempo de atención del préstamo y pestaña Auditoría, reservas en ventanilla y cancelar, restablecer contraseña, monitoreo RNF03 préstamos anulados y el mensaje cuando no hay conexión con el servidor), 76 pruebas:
+Frontend (alertas de 15 minutos, estado y búsqueda del catálogo, regla de contraseña, "Cargando..." en la pestaña Libros, incidencias que corresponden a cada préstamo, pestaña Usuarios con su filtro, edición y baja, sesión con el reloj del navegador, formato de fechas, franjas de recojo, cambiar fecha de una reserva, tiempo de atención del préstamo y pestaña Auditoría, reservas en ventanilla y cancelar, restablecer contraseña, monitoreo RNF03 préstamos anulados y el mensaje cuando no hay conexión con el servidor, y el botón "Ver / Ocultar" de las contraseñas), 103 pruebas:
 
 ```
 cd frontend
@@ -212,3 +234,11 @@ Actuator corre en el puerto **8081** y solo responde desde la misma PC:
 - `http://localhost:8081/actuator/metrics` – todas las métricas
 
 El administrador ve un resumen en la pestaña **Monitoreo** de su panel.
+
+**JConsole** (viene con el JDK) se conecta al proceso del `.jar` y grafica en el tiempo la memoria, el CPU, los hilos y las clases. La medición del 29/11/2026, de 22:32 a 23:50, se hizo mientras un script generaba los seis reportes. Está en el Anexo G del informe, y las capturas en [docs/capturas/2026-11-29/monitoreo/](docs/capturas/2026-11-29/monitoreo/). Resultados:
+- **Memoria:** el heap usó de 131 a 386 MB, de un máximo de 6,3 GB, sin fugas.
+- **CPU:** el pico mayor fue de 5,8 %, con el primer Excel.
+- **Hilos:** se mantuvieron estables, entre 47 y 48.
+- **Tiempo de respuesta:** las 41 acciones medidas respondieron en menos de 2 s (RNF03).
+
+Cómo explicarlo en la exposición: [docs/guia_monitoreo_exposicion.pdf](docs/guia_monitoreo_exposicion.pdf).

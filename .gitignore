@@ -55,3 +55,7 @@ docs/Notas de la semana 16 y 15.docx
 # Llaves privadas (SSH del servidor): nunca en el repo
 *.key
 *.pem
+
+# Material de clase de otros grupos y de un compañero (solo local)
+docs/clases/capturasempaquetamiento/
+docs/clases/despliegueyempaquetamientomejoras/

@@ -156,8 +156,15 @@ function buildThumbnail(url, callback) {
         canvas.height = h;
         
         ctx.drawImage(image, 0, 0, w, h);
-        
-        callback(canvas.toDataURL('image/png'), w, h);
+
+        // Abierto con doble clic (file://), Chrome no deja exportar el canvas: se usa la imagen tal cual
+        var dataUrl;
+        try {
+            dataUrl = canvas.toDataURL('image/png');
+        } catch (e) {
+            dataUrl = url;
+        }
+        callback(dataUrl, w, h);
     };
     
     image.src = url;

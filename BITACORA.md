@@ -1724,6 +1724,72 @@ Lo pidieron personas que probaron el sistema publicado: no había cómo ver la c
 - **Comprobado en el servidor publicado,** con Chrome imitando un celular (390 × 844) y una PC. Capturas en `docs/capturas/2026-11-28/usabilidad/`.
 - **Marcador de búsqueda:** `ver contraseña`.
 
+### Revisión final: tercer commit, despliegue, empaquetamiento y entrega (29/11) ✅
+
+Pedidos del usuario para la exposición del lunes 30/11 (la última ronda de cambios):
+
+- **Tercer commit = los 6 reportes (Anexo E).**
+  - Se verificó con git qué commit subió cada programa de reportes: `e7d3f58` (comprobante y constancia), `bec3b25` (por fechas, indicadores, bajas, stock y tiempos), `269d4c7` (indicadores TAP e IPI), `4742236` (préstamos por día) y `74a5a84` (bajas por fecha de baja).
+  - En el informe, el tercer commit va justo después del segundo; el de pruebas (`9f2e698`) pasa a llamarse "Commit de pruebas (semana 13)".
+- **Despliegue y empaquetamiento, separados (Anexo F).**
+  - El profe pidió no mezclarlos. El despliegue explica solo qué va en el servidor y qué en el cliente y los recursos mínimos de cada lado, ahora con el servidor de Oracle Cloud.
+  - El empaquetamiento tiene sus dos capturas principales, en pantalla completa con la fecha y la hora (29/11, 09:18):
+    - la **primera**: el paquete generado y, superpuesto, el HTML que hace referencia a él (`abrir-sistema.html`);
+    - la **segunda**: los archivos extraídos del `.jar` (BOOT-INF, META-INF con MANIFEST.MF, y org) junto al paquete y al HTML.
+  - Las capturas están en `docs/capturas/2026-11-29/despliegue/`.
+  - No se usó el HTML del tutorial, porque llamaba a `localhost:8081/actuator`, que solo responde dentro del servidor: en el navegador fallaría.
+- **Entrega para el profe.** El profe quiere recibir solo el `.jar`, pero sin las credenciales de Neon no arranca. Se armó una carpeta comprimida, **fuera del repo**, con:
+  - el `.jar`;
+  - el `.env`;
+  - `iniciar.bat` (doble clic: arranca y abre el navegador);
+  - `abrir-sistema.html`;
+  - un `LEEME.txt` (requisito: Java 21).
+
+  Se probó: arranca en 10 s conectado a Neon.
+- **Coherencia con la migración 06 (Rosa, `74a5a84`).** El diccionario de datos del informe no tenía `fecha_baja` (libro y usuario) ni `fecha_anulacion` (préstamo); se agregaron. La Tabla 62 dice "migraciones 01 a 06".
+- **Informe:** `docs/ProyectoFinal_Integrador_vZeta.docx`, con control de cambios sobre la vEpsilon. Antes de dejarlo, se probó aceptando todo en una copia.
+  - 🐞 Al mover una leyenda de figura con su campo SEQ, el campo borrado quedaba vivo y corría la numeración de todas las figuras en uno. Se arregló sacando el texto del campo antes de marcarlo como borrado.
+  - Comprobado: con todo aceptado, 235 páginas y las figuras numeradas como las cita el texto.
+- **Monitoreo (M2), preparado pero sin correr.**
+  - Hay un simulador de uso y un orquestador que levantan el `.jar` local, conectan JConsole (con el clic en "Insecure connection"), simulan unos 80 minutos de uso con los 6 reportes a horas planificadas, anotan la hora exacta de cada acción y capturan la pantalla completa.
+  - Espera las credenciales de un encargado de prueba. Crear la cuenta directo en Neon fue bloqueado por el sistema de permisos, y se respetó.
+
+### Monitoreo con los seis reportes, informe vEta y prototipo (29/11, noche) ✅
+
+- **Medición (M2), de 22:32 a 23:50.**
+  - Montaje: el `.jar` local se conectó a Neon con el horario de prueba (00:00 a 23:59) y JConsole se conectó a su proceso.
+  - Uso simulado:
+    - 5 minutos de reposo y dos rondas de 35 minutos, con un encargado y un prestatario de prueba;
+    - cada ronda: préstamo con su comprobante, reportes por fechas, indicadores, máximos/mínimos/promedios, anulación con el reporte de registros eliminados, stock, Excel, y una reserva con su constancia, su cancelación y la devolución;
+    - la ronda 2 cerró con una ráfaga de 30 reportes.
+  - Resultado: 70 acciones anotadas con su hora, **sin errores del servidor**. Las 41 acciones medidas respondieron en menos de 2 s; la más lenta fue la de los indicadores, con 1,86 s.
+  - Hubo 2 respuestas 401, que son la regla de seguridad: la sesión del prestatario se cerró a los 15 minutos sin actividad, la simulación volvió a iniciar sesión y siguió.
+- **Qué causó cada cambio de las gráficas.** Se obtuvo cruzando la posición de cada punto de la captura con la hora de cada acción:
+
+  | Hora | Acción | Efecto |
+  |---|---|---|
+  | 22:32 | Arranque de la medición | CPU 3,6 % |
+  | 22:37 | Primer préstamo con su comprobante | CPU 1,1 %; el recolector baja el heap de 343 a 150 MB |
+  | 23:02 | Primer Excel | Apache POI carga unas 1.800 clases; CPU 5,8 %, visible en la captura de respaldo de las 23:12 |
+  | 23:42 | Ráfaga de 30 reportes | El heap sube unos 34 MB |
+  | 23:50 | Sin uso | El recolector baja el heap a 131 MB |
+
+  Según el panel final: Used 386,2 MB, Committed 503,3 MB, Max 6,3 GB; Live 48, Peak 50, Total 100; 23.624 clases. Hubo 0 recolecciones de la generación antigua, es decir, no hay fuga de memoria.
+- **Capturas:** `docs/capturas/2026-11-29/monitoreo/`, todas de pantalla completa con la fecha y la hora:
+  - Overview a las 23:48;
+  - Memory y Threads a las 23:50;
+  - la captura de respaldo de las 23:12, donde se ve el pico de CPU.
+- **Informe vEta** (`docs/ProyectoFinal_Integrador_vEta.docx`): la vZeta con todos los cambios aceptados, los campos actualizados y los índices al día (239 páginas).
+  - Anexo G: las Figuras 135 a 137 tienen las capturas nuevas (sin agregar figuras, así no se corre la numeración); la Tabla 64 y el texto, los números de esta medición; y un párrafo nuevo, "Qué pasó en cada momento".
+  - Tabla 62: el rango de memoria (de 131 a 386 MB).
+  - También tiene la bibliografía nueva y la sección 2.1.7, que suma Oracle Cloud, Caddy y JConsole.
+- **Guía de la exposición del monitoreo:** `docs/guia_monitoreo_exposicion.pdf`. Dice, página por página, qué mostrar y qué decir, qué significa cada número de JConsole y las preguntas probables del profe.
+- 🐞 **Prototipo de Pencil** (`Prototipo_Sistema/`): abierto con doble clic en Chrome, el menú de las 7 pantallas salía vacío.
+  - Causa: Chrome no deja exportar un canvas con imágenes `file://` (error "Tainted canvases may not be exported").
+  - Arreglo: `Resources/script.js` usa la imagen original cuando el canvas falla.
+  - Se probó con Chrome sin ventana: 0 errores y las 7 miniaturas.
+- **README:** ahora incluye el sistema en línea en Oracle Cloud, el informe final, la guía, el prototipo, la migración 06, las pruebas (342 y 103) y el monitoreo con JConsole.
+
 ## Marcadores para la sustentación
 
 En el código hay comentarios con estas palabras clave. En VS Code, **Ctrl+Shift+F** busca en todo el proyecto (Ctrl+F solo en el archivo abierto). Van sin tildes para que la búsqueda no falle.
