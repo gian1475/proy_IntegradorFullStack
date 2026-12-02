@@ -31,9 +31,9 @@ class ColaEsperaBdTest {
     void elEjemplarQueSeLiberaPasaAlPrimeroDeLaColaYLosDemasAvanzan() {
         Integer idLibro = idDe("INSERT INTO libro (id_categoria, titulo, isbn, anio_publicacion, editorial, stock, estado_libro) "
                 + "VALUES (4, 'Libro de prueba cola', '0000000000001', 2020, 'Prueba', 1, 'disponible') RETURNING id_libro");
-        Integer ana = prestatario("90000001");
-        Integer beto = prestatario("90000002");
-        Integer caro = prestatario("90000003");
+        Integer ana = prestatario();
+        Integer beto = prestatario();
+        Integer caro = prestatario();
 
         ReservaRespuestaDTO deAna = reservaService.crear(reserva(ana, idLibro, true));   // se lleva el unico ejemplar
         ReservaRespuestaDTO deBeto = reservaService.crear(reserva(beto, idLibro, false)); // sin stock: cola, puesto 1
@@ -69,7 +69,12 @@ class ColaEsperaBdTest {
         return new ReservaDTO(idLibro, idUsuario, conFecha ? LocalDate.now().plusDays(1).atTime(LocalTime.of(11, 30)) : null);
     }
 
-    private Integer prestatario(String dni) {
+    // 01/12: antes usaba los DNI fijos 90000001 a 90000003, pero el 29/11 la prueba del monitoreo registró
+    // de verdad a "Prueba Monitoreo" con el 90000002 y esta prueba chocaba con uq_usuario_dni.
+    // ahora pide a la BD el primer DNI de 99000001 en adelante que nadie usa (dentro de la transaccion)
+    private Integer prestatario() {
+        String dni = (String) em.createNativeQuery("SELECT LPAD(n::text, 8, '0') FROM generate_series(99000001, 99999999) n "
+                + "WHERE NOT EXISTS (SELECT 1 FROM usuario u WHERE u.dni = LPAD(n::text, 8, '0')) LIMIT 1").getSingleResult();
         Integer id = idDe("INSERT INTO usuario (nombre, apellido, dni, correo, contrasena, estado) VALUES "
                 + "('Prueba', 'Cola', '" + dni + "', 'cola" + dni + "@prueba.pe', 'x', 'activo') RETURNING id_usuario");
         em.createNativeQuery("INSERT INTO prestatario (id_usuario, tiempos_suspendido) VALUES (" + id + ", 0)").executeUpdate();

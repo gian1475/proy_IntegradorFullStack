@@ -1,5 +1,6 @@
 package com.alejandria.biblioteca.controller;
 
+import com.alejandria.biblioteca.dto.libro.AutorDTO;
 import com.alejandria.biblioteca.dto.libro.LibroCategoriaDTO;
 import com.alejandria.biblioteca.dto.libro.LibroDTO;
 import com.alejandria.biblioteca.seguridad.Rol;
@@ -29,6 +30,13 @@ public class CatalogoController {
     public List<LibroCategoriaDTO> librosPorCategoria(@RequestParam(defaultValue = "") String categoria) {
         reservaService.liberarVencidas(); // D26: stock y estado al dia
         return libroService.consultarConCategoria(categoria);
+    }
+
+    // CONSULTA DE UNA TABLA: GET /api/autores/consulta?texto=peruana (vacio = todos). solo la tabla autor
+    @GetMapping("/autores/consulta")
+    @RolesAllowed({Rol.ADMINISTRADOR, Rol.ENCARGADO})
+    public List<AutorDTO> consultarAutores(@RequestParam(defaultValue = "") String texto) {
+        return libroService.consultarAutores(texto);
     }
 
     @GetMapping("/categorias")

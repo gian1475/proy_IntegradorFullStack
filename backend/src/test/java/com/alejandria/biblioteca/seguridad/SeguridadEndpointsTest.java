@@ -73,6 +73,18 @@ class SeguridadEndpointsTest {
                 .andExpect(jsonPath("$.mensaje").value("No tiene permisos para realizar esta acción"));
     }
 
+    // consulta de una tabla (01/12): la pestaña "Autores" la ven el admin y el encargado; el prestatario no
+    @Test
+    void laConsultaDeAutoresEsDelAdminYDelEncargado() throws Exception {
+        mvc.perform(get("/api/autores/consulta").header("Authorization", token(Rol.PRESTATARIO)))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/autores/consulta").header("Authorization", token(Rol.ENCARGADO)))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/autores/consulta").param("texto", "peruana").header("Authorization", token(Rol.ADMINISTRADOR)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].nacionalidad").value("Peruana"));
+    }
+
     @Test
     void elEncargadoSiPuedeVerLosPrestamosActivos() throws Exception {
         mvc.perform(get("/api/prestamos/activos").header("Authorization", token(Rol.ENCARGADO)))

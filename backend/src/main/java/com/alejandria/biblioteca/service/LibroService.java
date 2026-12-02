@@ -5,6 +5,7 @@ import com.alejandria.biblioteca.dao.CategoriaDao;
 import com.alejandria.biblioteca.dao.LibroDao;
 import com.alejandria.biblioteca.dao.PrestamoDao;
 import com.alejandria.biblioteca.dao.ReservaDao;
+import com.alejandria.biblioteca.dto.libro.AutorDTO;
 import com.alejandria.biblioteca.dto.libro.LibroCategoriaDTO;
 import com.alejandria.biblioteca.dto.libro.LibroDTO;
 import com.alejandria.biblioteca.dto.libro.LibroFormDTO;
@@ -91,6 +92,15 @@ public class LibroService {
     public List<LibroDTO.CategoriaResumen> listarCategorias() {
         return categoriaDao.findAll().stream()
                 .map(c -> new LibroDTO.CategoriaResumen(c.getIdCategoria(), c.getNombre()))
+                .toList();
+    }
+
+    /** Consulta de una tabla (autor) para la pestaña "Autores" del admin. */
+    // consulta una tabla (autores): ver AutorDao.consultarAutores
+    @Transactional(readOnly = true)
+    public List<AutorDTO> consultarAutores(String texto) {
+        return autorDao.consultarAutores(texto == null ? "" : texto.trim()).stream()
+                .map(AutorDTO::desde)
                 .toList();
     }
 

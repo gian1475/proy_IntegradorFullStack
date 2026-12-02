@@ -1790,6 +1790,25 @@ Pedidos del usuario para la exposición del lunes 30/11 (la última ronda de cam
   - Se probó con Chrome sin ventana: 0 errores y las 7 miniaturas.
 - **README:** ahora incluye el sistema en línea en Oracle Cloud, el informe final, la guía, el prototipo, la migración 06, las pruebas (342 y 103) y el monitoreo con JConsole.
 
+### Observaciones de los compañeros en el servidor y datos para la demo del 02/12 (01/12, noche) ✅
+
+- 🐞 **"Error sin detalle al crear una cuenta"**: era el bug de CORS del 28/11 (ver "Invalid CORS request"), que ya estaba arreglado.
+  - Por qué salía sin detalle: el formulario muestra el `mensaje` del JSON que responde el backend (`mensajeDeError`). El rechazo de CORS de Spring responde texto plano ("Invalid CORS request"), sin `mensaje`, y por eso salía el genérico "Error al registrar usuario".
+  - Comprobado en vivo el 01/12: un DNI de 3 dígitos responde 400 "El DNI debe tener 8 dígitos" y una contraseña débil, 400 con los requisitos. Desde el arreglo hubo un registro (30/11, 18:52) y salió bien. No hizo falta cambiar código.
+- **Consulta de una tabla: pestaña "Autores" del admin** (sugerencia de los compañeros). Antes, la consulta de una tabla era solo el historial del prestatario ("Mis préstamos").
+  - Backend: `AutorDao.consultarAutores` (SQL nativo, **solo la tabla `autor`**, con `ILIKE` en el nombre, el apellido o la nacionalidad), `AutorDTO`, `LibroService.consultarAutores` y `GET /api/autores/consulta?texto=` en `CatalogoController` (admin y encargado; el prestatario recibe 403).
+  - Frontend: `tabs/autores/` con el buscador y la tabla de 4 columnas, al lado de "Libros por categoría" (la de dos tablas).
+  - No cambia la BD: la tabla `autor` ya existía (30 autores en Neon).
+  - Pruebas: `AutorDaoTest` (3, contra Neon), 1 en `SeguridadEndpointsTest` (403 / 200 y el filtro "peruana") y `autores-tab.component.spec.ts` (3).
+- 🐞 **`ColaEsperaBdTest` fallaba** con `uq_usuario_dni`: usaba los DNI fijos 90000001 a 90000003, y el 29/11 la carga del monitoreo registró de verdad a "Prueba Monitoreo" con el 90000002. Ahora la prueba le pide a la BD el primer DNI libre desde el 99000001. No se borró al usuario de prueba, porque sus datos salen en el Anexo G.
+- **Préstamos para la demo de Junior (miércoles 02/12, ~09:30)**: `database/datos_demo_prestamos_02_12.sql`, ejecutado en Neon el 01/12 a las 22:00.
+  - No es una migración: no cambia ninguna tabla (la 06 ya estaba), solo agrega filas.
+  - 3 **vencidos** (#510, #513 y #514: Lucía, Andrés y Camila, prestados el 01/12 en la tarde) y 3 **activos** (#509, #511 y #512: Juan Estudiante, Sebastián y Valeria, del 02/12 de 08:15 a 08:40, con límite de 11:15 a 11:40). Después de las 11:15, el sistema los pasa solo a `vencido`.
+  - Cumple las reglas: 3 h sin pasar de las 20:00, cada uno descuenta 1 del stock, prestatarios activos y sin sanción, sin TAP inventado. Se puede volver a correr: no duplica nada (comprobado).
+  - Además quedan 2 vencidos de "pepe grillo" (#503 y #504), que registraron los compañeros el 01/12.
+- Pruebas: **346 del backend** (antes 342) y **106 del frontend** (antes 103), todas pasan contra Neon.
+- ✅ **Publicado en Oracle** (01/12, 22:21; a pedido del usuario): el servicio arrancó en 23 s, la página responde 200, `/api/autores/consulta` sin sesión da 401 y el registro devuelve sus mensajes. El reinicio también desbloqueó al admin y al encargado.
+
 ## Marcadores para la sustentación
 
 En el código hay comentarios con estas palabras clave. En VS Code, **Ctrl+Shift+F** busca en todo el proyecto (Ctrl+F solo en el archivo abierto). Van sin tildes para que la búsqueda no falle.
@@ -1809,7 +1828,7 @@ En el código hay comentarios con estas palabras clave. En VS Code, **Ctrl+Shift
 | CRUD de libros | `crud libro adicionar`, `crud libro consultar`, `crud libro actualizar`, `crud libro eliminar` |
 | ¿Qué datos del libro registran? | `datos del libro` |
 | CRUD de préstamos (el del negocio) | `crud prestamo adicionar`, `crud prestamo consultar`, `crud prestamo actualizar`, `crud prestamo eliminar` |
-| Consulta de una tabla | `consulta una tabla` (backend y pantalla "Mis préstamos") |
+| Consulta de una tabla | `consulta una tabla` (backend y pantalla "Mis préstamos"; desde el 01/12 también la pestaña "Autores" del admin: `AutorDao.consultarAutores`) |
 | Consulta de dos tablas (JOIN) | `consulta dos tablas` |
 | ¿Por qué la eliminación es lógica? | `eliminacion logica`, `por q logica` |
 | ¿Dónde está la eliminación física? | `eliminacion fisica` (reservas canceladas o vencidas) |
