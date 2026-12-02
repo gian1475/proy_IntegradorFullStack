@@ -136,11 +136,11 @@
               <td><span class="badge" [class]="i.estadoSancion ?? i.estadoIncidencia">{{ i.estadoSancion ?? i.estadoIncidencia }}</span></td>
               <td>
                 @if (i.estadoSancion === 'activa') {
-                  <div class="d-flex flex-wrap gap-1">
+                  <div class="acciones-tabla de-2 ancho-grande">
                     @if (i.tipoSancion === 'multa') {
                       <button class="btn btn-primary btn-sm" (click)="registrarPago(i)">Registrar pago</button>
                     }
-                    <button class="btn btn-outline-danger btn-sm" (click)="cancelarSancion(i)">Cancelar</button>
+                    <button class="btn btn-outline-danger btn-sm en-col-2" (click)="cancelarSancion(i)">Cancelar</button>
                   </div>
                 } @else {
                   <span class="text-body-secondary">—</span>

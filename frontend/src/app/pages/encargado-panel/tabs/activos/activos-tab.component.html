@@ -53,7 +53,7 @@
               </td>
               <td><span class="badge" [class]="p.alerta.tipo === 'vencido' ? 'vencido' : p.estadoPrestamo">{{ p.alerta.tipo === 'vencido' ? 'vencido' : p.estadoPrestamo }}</span></td>
               <td>
-                <div class="d-flex flex-wrap gap-1">
+                <div class="acciones-tabla de-2 ancho-grande">
                   <button class="btn btn-outline-secondary btn-sm" (click)="ampliar(p)"
                           [disabled]="p.ampliado || p.estadoPrestamo !== 'activo' || p.alerta.tipo === 'vencido'">Ampliar</button>
                   <button class="btn btn-primary btn-sm" (click)="abrirDevolucion(p)">Devolver</button>

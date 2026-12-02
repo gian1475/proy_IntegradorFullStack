@@ -80,18 +80,20 @@
                 }
               </td>
               <td><span class="badge" [class]="r.estadoReserva">{{ r.estadoReserva }}</span></td>
-              <td class="text-nowrap">
-                @if (sePuedeEliminar(r)) {
-                  <button class="btn btn-outline-danger btn-sm" (click)="eliminar(r)">Eliminar</button>
-                } @else if (r.estadoReserva === 'pendiente') {
-                  <button class="btn btn-outline-secondary btn-sm me-1" (click)="editarFecha(r)">Cambiar fecha</button>
-                  <button class="btn btn-outline-danger btn-sm" (click)="cancelar(r)">Cancelar</button>
-                } @else if (r.estadoReserva === 'en_espera') {
-                  <button class="btn btn-outline-danger btn-sm" (click)="cancelar(r)">Cancelar</button>
-                }
-                <!-- constancia (semana 15): el pdf de cualquier reserva -->
-                <button class="btn btn-outline-secondary btn-sm ms-1" title="Descargar la constancia en PDF"
-                        (click)="descargarConstancia(r.idReserva)">Constancia</button>
+              <td>
+                <div class="acciones-tabla de-3 ancho-grande">
+                  @if (sePuedeEliminar(r)) {
+                    <button class="btn btn-outline-danger btn-sm en-col-2" (click)="eliminar(r)">Eliminar</button>
+                  } @else if (r.estadoReserva === 'pendiente') {
+                    <button class="btn btn-outline-secondary btn-sm" (click)="editarFecha(r)">Cambiar fecha</button>
+                    <button class="btn btn-outline-danger btn-sm" (click)="cancelar(r)">Cancelar</button>
+                  } @else if (r.estadoReserva === 'en_espera') {
+                    <button class="btn btn-outline-danger btn-sm en-col-2" (click)="cancelar(r)">Cancelar</button>
+                  }
+                  <!-- constancia (semana 15): el pdf de cualquier reserva -->
+                  <button class="btn btn-outline-secondary btn-sm en-col-3" title="Descargar la constancia en PDF"
+                          (click)="descargarConstancia(r.idReserva)">Constancia</button>
+                </div>
               </td>
             </tr>
           }

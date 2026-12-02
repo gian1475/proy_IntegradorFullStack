@@ -81,11 +81,13 @@
               <td>{{ r.nombrePrestatario }}</td>
               <td>{{ r.tituloLibro }}</td>
               <td>{{ r.fechaRecojoLimite | date: 'dd/MM HH:mm' }}</td>
-              <td class="text-nowrap">
-                <button class="btn btn-primary btn-sm me-1" (click)="entregar.emit(r)">Entregar</button>
-                <button class="btn btn-outline-danger btn-sm me-1" (click)="cancelar(r)">Cancelar</button>
-                <button class="btn btn-outline-secondary btn-sm" title="Descargar la constancia en PDF"
-                        (click)="descargarConstancia(r.idReserva)">Constancia</button>
+              <td>
+                <div class="acciones-tabla de-3">
+                  <button class="btn btn-primary btn-sm" (click)="entregar.emit(r)">Entregar</button>
+                  <button class="btn btn-outline-danger btn-sm" (click)="cancelar(r)">Cancelar</button>
+                  <button class="btn btn-outline-secondary btn-sm" title="Descargar la constancia en PDF"
+                          (click)="descargarConstancia(r.idReserva)">Constancia</button>
+                </div>
               </td>
             </tr>
           }
@@ -119,10 +121,12 @@
               <td>{{ r.posicionCola }}</td>
               <td>{{ r.nombrePrestatario }}</td>
               <td>{{ r.fechaReserva | date: 'dd/MM HH:mm' }}</td>
-              <td class="text-nowrap">
-                <button class="btn btn-outline-danger btn-sm me-1" (click)="cancelar(r)">Cancelar</button>
-                <button class="btn btn-outline-secondary btn-sm" title="Descargar la constancia en PDF"
-                        (click)="descargarConstancia(r.idReserva)">Constancia</button>
+              <td>
+                <div class="acciones-tabla de-2">
+                  <button class="btn btn-outline-danger btn-sm" (click)="cancelar(r)">Cancelar</button>
+                  <button class="btn btn-outline-secondary btn-sm" title="Descargar la constancia en PDF"
+                          (click)="descargarConstancia(r.idReserva)">Constancia</button>
+                </div>
               </td>
             </tr>
           }

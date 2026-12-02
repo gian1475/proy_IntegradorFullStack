@@ -157,7 +157,7 @@
             <th>Perfil</th>
             <th>Turno</th>
             <th>Estado</th>
-            <th class="text-end">Acciones</th>
+            <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -169,14 +169,16 @@
               <td>{{ etiquetaPerfil(u.perfil) }}</td>
               <td>{{ u.turno ?? '-' }}</td>
               <td><span class="badge" [class]="u.estado">{{ u.estado }}</span></td>
-              <td class="text-end text-nowrap">
-                <button class="btn btn-outline-secondary btn-sm me-1" (click)="editar(u)">Editar</button>
-                <button class="btn btn-outline-secondary btn-sm me-1" (click)="abrirContrasena(u)">Contraseña</button>
-                @if (u.estado === 'inactivo') {
-                  <button class="btn btn-outline-success btn-sm" (click)="reactivar(u)">Reactivar</button>
-                } @else {
-                  <button class="btn btn-outline-danger btn-sm" (click)="darDeBaja(u)">Dar de baja</button>
-                }
+              <td>
+                <div class="acciones-tabla de-3">
+                  <button class="btn btn-outline-secondary btn-sm" (click)="editar(u)">Editar</button>
+                  <button class="btn btn-outline-secondary btn-sm" (click)="abrirContrasena(u)">Contraseña</button>
+                  @if (u.estado === 'inactivo') {
+                    <button class="btn btn-outline-success btn-sm" (click)="reactivar(u)">Reactivar</button>
+                  } @else {
+                    <button class="btn btn-outline-danger btn-sm" (click)="darDeBaja(u)">Dar de baja</button>
+                  }
+                </div>
               </td>
             </tr>
           }

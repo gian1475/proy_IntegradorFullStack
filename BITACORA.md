@@ -1809,6 +1809,18 @@ Pedidos del usuario para la exposición del lunes 30/11 (la última ronda de cam
 - Pruebas: **346 del backend** (antes 342) y **106 del frontend** (antes 103), todas pasan contra Neon.
 - ✅ **Publicado en Oracle** (01/12, 22:21; a pedido del usuario): el servicio arrancó en 23 s, la página responde 200, `/api/autores/consulta` sin sesión da 401 y el registro devuelve sus mensajes. El reinicio también desbloqueó al admin y al encargado.
 
+### Botones de las tablas ordenados (01/12, noche) ✅
+
+- **Qué pasaba** (lo notó el usuario en el servidor): cada botón medía según su texto, de 42 a 108 px. En Usuarios, "Editar" y "Contraseña" se corrían a la derecha cuando el tercero era "Reactivar" (más corto que "Dar de baja"), porque la celda estaba alineada a la derecha. En Libros y en Préstamos activos, los botones se partían en filas de distinto largo. Daba fatiga visual.
+- **Arreglo, solo de estilo** (no cambia ningún botón, texto ni acción): una clase compartida, `acciones-tabla`, en `styles/bootstrap-paneles.less`. Pone los botones en una cuadrícula (CSS grid) de columnas del mismo ancho: 5,75 rem, o 7 rem con `ancho-grande` para "Comprobante", "Cambiar fecha" y "Registrar pago". Los anchos se eligieron midiendo cada botón en Chrome.
+  - Usuarios: 3 columnas, alineadas a la izquierda.
+  - Libros: uno debajo del otro, del mismo ancho.
+  - Préstamos activos del encargado: 2 × 2.
+  - Reservas del admin: "Cambiar fecha", "Cancelar"/"Eliminar" y "Constancia", siempre en la misma columna (`en-col-2`, `en-col-3`).
+  - Reservas e incidencias del encargado: ya no hay filas corridas.
+- Prueba: `usuarios-tab.component.spec.ts` comprueba que cada fila lleva sus 3 botones en la cuadrícula. **107 pruebas del frontend** y 346 del backend, todas pasan. Se revisó con una maqueta hecha con el CSS compilado.
+- ⏳ El `.jar` está armado, pero falta publicarlo en Oracle y subirlo a GitHub: el clasificador pide el pedido explícito del usuario.
+
 ## Marcadores para la sustentación
 
 En el código hay comentarios con estas palabras clave. En VS Code, **Ctrl+Shift+F** busca en todo el proyecto (Ctrl+F solo en el archivo abierto). Van sin tildes para que la búsqueda no falle.

@@ -40,4 +40,26 @@
   .progress {
     --bs-progress-bar-bg: #854d0e;
   }
+
+  // botones de acciones de las tablas (01/12): antes cada boton media segun su texto (de 42 a 108 px)
+  // y en cada fila quedaban corridos. ahora van en una cuadricula de columnas del mismo ancho, asi
+  // los botones quedan alineados fila por fila. de-2 / de-3 = cuantas columnas; ancho-grande para
+  // "Comprobante", "Cambiar fecha" y "Registrar pago" (los textos mas largos, 104 a 108 px)
+  .acciones-tabla {
+    --ancho-boton: 5.75rem;
+    display: grid;
+    grid-template-columns: repeat(var(--columnas, 1), var(--ancho-boton));
+    gap: 0.25rem;
+    &.de-2 { --columnas: 2; }
+    &.de-3 { --columnas: 3; }
+    &.ancho-grande { --ancho-boton: 7rem; }
+    // un boton que siempre va en la misma columna aunque en esa fila falten los de antes
+    .en-col-2 { grid-column: 2; }
+    .en-col-3 { grid-column: 3; }
+
+    > .btn {
+      width: 100%;
+      white-space: nowrap;
+    }
+  }
 }

@@ -51,6 +51,17 @@ describe('pestaña Usuarios del admin (RF12 y RF13)', () => {
     expect(boton(fixture, 1, 'Reactivar')).toBeTruthy();
   });
 
+  // 01/12: los 3 botones de cada fila van en la cuadrícula de columnas iguales (estilo acciones-tabla),
+  // así "Editar" y "Contraseña" quedan en la misma posición aunque el tercero sea "Reactivar" o "Dar de baja"
+  it('los botones de cada fila van en la cuadrícula de acciones, de 3 columnas', () => {
+    const filas: HTMLElement[] = Array.from(abrir().nativeElement.querySelectorAll('tbody tr'));
+    for (const fila of filas) {
+      const cuadricula = fila.querySelector('.acciones-tabla.de-3');
+      expect(cuadricula).toBeTruthy();
+      expect(cuadricula!.querySelectorAll(':scope > button').length).toBe(3);
+    }
+  });
+
   it('dar de baja pide confirmación y manda DELETE (la fila no se borra, queda inactivo)', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     const fixture = abrir();
