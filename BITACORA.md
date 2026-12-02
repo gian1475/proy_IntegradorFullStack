@@ -2022,3 +2022,8 @@ Cada tarea del código dice si cambia algo en el informe. Esos cambios se anotan
 | 16 | Anexo F (semana 15): empaquetado, `.jar` desempaquetado e `index.html`, en **pantalla completa con la fecha y la hora de Windows** (reemplazan a las Figuras 113 a 115 de la vBeta) | ✅ (25/11, 00:37) `2026-11-24/despliegue/01-…`, `02-…` y `03-…` |
 | 16 | Anexo E: GitHub con los commits del 25/11 (`db4adaa` y `b301105`) | ✅ `commits/github-commits-25-11.png`, `github-commit-recortes-db4adaa.png` |
 | 16 | Todas las de las prioridades 14 a 16 ya están puestas en el informe | ✅ `docs/ProyectoFinal_Integrador_vGamma.docx` (25/11) |
+| 17 | Consulta de una tabla (01/12): admin → **Autores** con los 30 autores y con la búsqueda "peruana" (3), en el servidor de Oracle | ✅ `2026-12-01/sistema/17-admin-autores.png`, `18-admin-autores-busqueda-peruana.png` |
+| 17 | Código: `AutorDao.consultarAutores` (el SQL de una tabla) y el endpoint `GET /api/autores/consulta` | ✅ `2026-12-01/figuras/code-autor-dao-consulta-una-tabla.png`, `code-catalogo-controller-autores.png` |
+| 17 | Encargado → Préstamos activos con los préstamos de la demo: 5 vencidos y los 3 activos del 02/12 (tomada el 01/12 a las 22:37) | ✅ `2026-12-01/sistema/19-encargado-prestamos-demo-02-12.png` |
+| 17 | Terminal con `./mvnw test` → **346** y `npx ng test --watch=false` → **106** (reemplaza a la de 341 y 90) | ✅ `2026-12-01/pruebas/backend-346-pruebas.png`, `frontend-106-pruebas.png` |
+| 17 | Mañana 02/12, entre las 08:40 y las 11:15: Encargado → Préstamos activos con los 3 en verde (en vivo, Junior) | ⬜ (opcional) |
