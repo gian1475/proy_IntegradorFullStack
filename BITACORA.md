@@ -1819,7 +1819,7 @@ Pedidos del usuario para la exposición del lunes 30/11 (la última ronda de cam
   - Reservas del admin: "Cambiar fecha", "Cancelar"/"Eliminar" y "Constancia", siempre en la misma columna (`en-col-2`, `en-col-3`).
   - Reservas e incidencias del encargado: ya no hay filas corridas.
 - Prueba: `usuarios-tab.component.spec.ts` comprueba que cada fila lleva sus 3 botones en la cuadrícula. **107 pruebas del frontend** y 346 del backend, todas pasan. Se revisó con una maqueta hecha con el CSS compilado.
-- ⏳ El `.jar` está armado, pero falta publicarlo en Oracle y subirlo a GitHub: el clasificador pide el pedido explícito del usuario.
+- ✅ Publicado en Oracle (01/12, 23:05; el servidor ya sirve el CSS con `acciones-tabla`) y subido en `a7838e1`.
 
 ## Marcadores para la sustentación
 
